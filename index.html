@@ -99,9 +99,13 @@ function run(){
     });
     out.innerHTML=h;
   }catch(e){
-    out.innerHTML='<p class="err">'+esc(e.message)+'</p>';
+    var empty=!['a','b','c','A','B','C'].some(function(k){return $(k).value.trim()!==''});
+    out.innerHTML = empty
+      ? '<p class="hint">املا 3 خانات على الأقل (ضلع أو زاوية)، أو دوس على أحد الأمثلة فوق.</p>'
+      : '<p class="err">'+esc(e.message)+'</p>';
   }
 }
-run();
+// start on the interesting case: two sides and an angle that gives two solutions
+load('10','15','','30','','');
 </script>
 </html>
