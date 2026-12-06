@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Amer Karim Triangle Solver</title>
+<style>
+:root{--ink:#13212c;--muted:#5b7085;--line:#d8e1e8;--bg:#f5f8fa;--accent:#0b6f9c;--warn:#a3231b}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;color:var(--ink);background:var(--bg);line-height:1.6}
+header{background:var(--ink);color:#fff;padding:18px 20px}
+header h1{margin:0;font-size:1.25rem}
+header p{margin:4px 0 0;color:#b9cddc;font-size:.9rem}
+main{max-width:920px;margin:0 auto;padding:18px}
+section{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:16px}
+h2{margin:0 0 10px;font-size:1.05rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+label{display:block;font-weight:600;font-size:.88rem;margin-bottom:4px}
+input{width:100%;font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fbfdfe;direction:ltr;text-align:left}
+.hint{color:var(--muted);font-size:.82rem;margin:6px 0 0}
+button{font:inherit;font-weight:600;background:var(--accent);color:#fff;border:0;border-radius:8px;padding:9px 18px;cursor:pointer}
+button.ghost{background:#eaf2f7;color:var(--accent)}
+table{width:100%;border-collapse:collapse;font-size:.92rem;margin-top:8px}
+th,td{border-bottom:1px solid var(--line);padding:6px 4px;text-align:right}
+td.num{font-family:ui-monospace,Menlo,Consolas,monospace;direction:ltr;text-align:left}
+.err{color:var(--warn);font-weight:600}
+ol.steps{margin:8px 0 0;padding-inline-start:20px;font-size:.9rem;color:#31465a}
+.sol{border:1px solid var(--line);border-radius:8px;padding:12px;margin-top:12px;background:#fbfdfe}
+.sol h3{margin:0 0 6px;font-size:.98rem;color:var(--accent)}
+svg{display:block;margin:8px auto;max-width:100%}
+footer{color:var(--muted);font-size:.82rem;text-align:center;padding:8px 0 24px}
+</style>
+<header>
+  <h1>Amer Karim Triangle Solver</h1>
+  <p>حل المثلث بقانون الجيب وجيب التمام: سيبي أي خانة فاضية واحسب</p>
+</header>
+<main>
+<section>
+  <h2>المعطيات</h2>
+  <div class="grid">
+    <div><label for="a">الضلع a</label><input id="a" inputmode="decimal" placeholder=""></div>
+    <div><label for="b">الضلع b</label><input id="b" inputmode="decimal" placeholder=""></div>
+    <div><label for="c">الضلع c</label><input id="c" inputmode="decimal" placeholder=""></div>
+    <div><label for="A">الزاوية A°</label><input id="A" inputmode="decimal" placeholder=""></div>
+    <div><label for="B">الزاوية B°</label><input id="B" inputmode="decimal" placeholder=""></div>
+    <div><label for="C">الزاوية C°</label><input id="C" inputmode="decimal" placeholder=""></div>
+  </div>
+  <p class="hint">الضلع a مقابل الزاوية A، وهكذا. مثال: a=10, b=15, A=30 (حالة السين والسين: ممكن يكون فيه حلين).</p>
+  <p style="margin-top:12px"><button onclick="run()">احسب</button>
+    <button class="ghost" onclick="load('10','15','','30','','')">مثال SSA</button>
+    <button class="ghost" onclick="load('3','4','5','','','')">مثال SSS</button>
+    <button class="ghost" onclick="load('7','9','','','','40')">مثال SAS</button>
+  </p>
+</section>
+<section>
+  <h2>الحل</h2>
+  <div id="out"></div>
+</section>
+<footer>أداة طالب غير رسمية، من إعداد Amer Karim</footer>
+</main>
+<script src="lib.js"></script>
+<script>
+function $(id){return document.getElementById(id)}
+function load(a,b,c,A,B,C){$('a').value=a;$('b').value=b;$('c').value=c;$('A').value=A;$('B').value=B;$('C').value=C;run()}
+function f(x){return Number(x).toFixed(4).replace(/\.?0+$/,'')}
+function esc(s){return String(s).replace(/[&<>]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c]})}
+function draw(t){
+  var b=t.b,c=t.c,A=t.A*Math.PI/180;
+  var ax=0,ay=0,bx=c,by=0,cx=b*Math.cos(A),cy=b*Math.sin(A);
+  var W=420,H=280,pad=34;
+  var xs=[ax,bx,cx],ys=[ay,by,cy];
+  var minx=Math.min.apply(null,xs),maxx=Math.max.apply(null,xs);
+  var miny=Math.min.apply(null,ys),maxy=Math.max.apply(null,ys);
+  var w=maxx-minx||1,h=maxy-miny||1;
+  var k=Math.min((W-2*pad)/w,(H-2*pad)/h);
+  var X=function(x){return pad+(x-minx)*k},Y=function(y){return H-pad-(y-miny)*k};
+  var s='<svg viewBox="0 0 '+W+' '+H+'" width="'+W+'" height="'+H+'" role="img" aria-label="triangle">';
+  s+='<polygon points="'+X(ax)+','+Y(ay)+' '+X(bx)+','+Y(by)+' '+X(cx)+','+Y(cy)+'" fill="#e8f2f8" stroke="#0b6f9c" stroke-width="2"/>';
+  s+='<text x="'+X((bx+cx)/2)+'" y="'+Y((by+cy)/2)+'" font-size="13" fill="#31465a" text-anchor="middle">a='+f(t.a)+'</text>';
+  s+='<text x="'+X((ax+cx)/2)+'" y="'+Y((ay+cy)/2)+'" font-size="13" fill="#31465a" text-anchor="end">b='+f(t.b)+'</text>';
+  s+='<text x="'+X((ax+bx)/2)+'" y="'+(Y(ay)+20)+'" font-size="13" fill="#31465a" text-anchor="middle">c='+f(t.c)+'</text>';
+  s+='<text x="'+X(ax)+'" y="'+(Y(ay)+20)+'" font-size="12" fill="#e0592a" text-anchor="middle">A='+f(t.A)+'°</text>';
+  return s+'</svg>';
+}
+function run(){
+  var inp={a:$('a').value,b:$('b').value,c:$('c').value,A:$('A').value,B:$('B').value,C:$('C').value};
+  var out=$('out');
+  try{
+    var sols=TriCore.solve(inp);
+    var h='';
+    if(sols.length>1)h+='<p class="hint">فيه '+sols.length+' حلول ممكنة بالمعطيات دي (حالة زاوية غير محصورة بين ضلعين).</p>';
+    sols.forEach(function(t,i){
+      h+='<div class="sol"><h3>حل '+(i+1)+'</h3><table>'
+        +'<tr><th>الضلع a</th><td class="num">'+f(t.a)+'</td><th>الزاوية A</th><td class="num">'+f(t.A)+'°</td></tr>'
+        +'<tr><th>الضلع b</th><td class="num">'+f(t.b)+'</td><th>الزاوية B</th><td class="num">'+f(t.B)+'°</td></tr>'
+        +'<tr><th>الضلع c</th><td class="num">'+f(t.c)+'</td><th>الزاوية C</th><td class="num">'+f(t.C)+'°</td></tr>'
+        +'<tr><th>المحيط</th><td class="num">'+f(t.perimeter)+'</td><th>المساحة</th><td class="num">'+f(t.area)+'</td></tr>'
+        +'<tr><th>نصف قطر الدائرة المحيطة R</th><td class="num">'+f(t.circumR)+'</td><th>نصف قطر الدائرة الداخلية r</th><td class="num">'+f(t.inradius)+'</td></tr>'
+        +'</table>'+draw(t)+'<ol class="steps">'+t.steps.map(function(s){return '<li>'+esc(s)+'</li>'}).join('')+'</ol></div>';
+    });
+    out.innerHTML=h;
+  }catch(e){
+    out.innerHTML='<p class="err">'+esc(e.message)+'</p>';
+  }
+}
+run();
+</script>
+</html>
